@@ -18,18 +18,11 @@ vim.api.nvim_create_autocmd('FileType', {
 vim.api.nvim_create_autocmd('VimEnter', {
   group = augroup('custom-startup', { clear = true }),
   callback = function()
-    local arg = vim.fn.argv(0) --[[@as string]]
-
     if vim.fn.argc() == 0 then
-      local cwd = vim.fn.getcwd()
-      local init_buf = vim.api.nvim_get_current_buf()
-      vim.bo[init_buf].bufhidden = 'wipe'
-      vim.schedule(function()
-        require('oil').open(cwd)
-      end)
       return
     end
 
+    local arg = vim.fn.argv(0) --[[@as string]]
     local dir
     if arg:match '^oil://' then
       dir = arg:gsub('^oil://', '')
@@ -38,10 +31,18 @@ vim.api.nvim_create_autocmd('VimEnter', {
     end
 
     if dir and dir ~= '' then
-      dir = dir:gsub('/$', '')
+      if dir ~= '/' then
+        dir = dir:gsub('/$', '')
+      end
       if vim.fn.isdirectory(dir) == 1 then
         vim.cmd('cd ' .. vim.fn.fnameescape(dir))
       end
+    end
+
+    if vim.fn.isdirectory(vim.api.nvim_buf_get_name(0)) == 1 then
+      local dir_buf = vim.api.nvim_get_current_buf()
+      vim.cmd 'enew'
+      pcall(vim.api.nvim_buf_delete, dir_buf, { force = true })
     end
   end,
 })

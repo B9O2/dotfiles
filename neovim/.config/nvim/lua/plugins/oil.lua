@@ -6,7 +6,7 @@ return {
   },
   config = function()
     require('oil').setup {
-      default_file_explorer = true,
+      default_file_explorer = false,
       columns = {
         'permissions',
         'size',

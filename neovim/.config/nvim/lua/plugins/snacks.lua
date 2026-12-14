@@ -25,7 +25,7 @@ return {
   lazy = false,
   opts = {
     dashboard = { enabled = false },
-    explorer = { enabled = true },
+    explorer = { enabled = true, replace_netrw = false },
     indent = { enabled = true },
     styles = {
       terminal = {
