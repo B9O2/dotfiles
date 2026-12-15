@@ -4,6 +4,7 @@
 #
 # bindkey -M vicmd 'v' edit-command-line
 eval "$(mise activate zsh)"
+eval "$(zoxide init zsh)"
 
 source $HOME/.zsh_plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh
 
