@@ -28,6 +28,7 @@ if [ "$THEME" = "noctalia" ]; then
 
   echo "export COLOR_SCHEME=\"$THEME\"" > "$ENV_FILE"
   echo "export STARSHIP_CONFIG=\"$NOCTALIA_STARSHIP_CONFIG\"" >> "$ENV_FILE"
+  echo "unset DELTA_FEATURES" >> "$ENV_FILE"
 
   if command -v tmux >/dev/null 2>&1; then
     tmux source-file ~/.config/tmux/tmux.conf 2>/dev/null || true

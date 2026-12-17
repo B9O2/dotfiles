@@ -22,3 +22,6 @@
 [submodule "starship/rose-pine"]
 	path = starship/rose-pine
 	url = https://github.com/rose-pine/starship
+[submodule "git/.config/git/themes/rose-pine"]
+	path = git/.config/git/themes/rose-pine
+	url = https://github.com/rose-pine/delta

@@ -5,3 +5,4 @@ export FZF_DEFAULT_OPTS="$FZF_BASE_OPTS
     --color=border:#dfdad9,header:#286983,gutter:#faf4ed
     --color=spinner:#ea9d34,info:#56949f
     --color=pointer:#907aa9,marker:#b4637a,prompt:#797593"
+export DELTA_FEATURES="rose-pine-dawn"
