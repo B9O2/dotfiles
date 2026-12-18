@@ -100,6 +100,24 @@ if [ -f "$THEME_DIR/emacs_theme" ]; then
   fi
 fi
 
+# Update btop theme if specified
+BTOP_CONF="$HOME/.config/btop/btop.conf"
+if [ -f "$THEME_DIR/btop_theme" ] && [ -f "$BTOP_CONF" ]; then
+  BTOP_THEME=$(cat "$THEME_DIR/btop_theme")
+  if grep -q '^color_theme[[:space:]]*=' "$BTOP_CONF"; then
+    awk -v theme="$BTOP_THEME" '{
+      if ($0 ~ /^color_theme[ \t]*=/) {
+        print "color_theme = \"" theme "\""
+      } else {
+        print
+      }
+    }' "$BTOP_CONF" > "${BTOP_CONF}.tmp" && cat "${BTOP_CONF}.tmp" > "$BTOP_CONF" && rm -f "${BTOP_CONF}.tmp"
+  else
+    printf 'color_theme = "%s"\n' "$BTOP_THEME" >> "$BTOP_CONF"
+  fi
+  pkill -USR2 -x btop 2>/dev/null || true
+fi
+
 # Reload tmux if running
 if command -v tmux >/dev/null 2>&1; then
   tmux source-file ~/.config/tmux/tmux.conf 2>/dev/null || true

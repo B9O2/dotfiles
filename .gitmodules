@@ -25,3 +25,6 @@
 [submodule "git/.config/git/themes/rose-pine"]
 	path = git/.config/git/themes/rose-pine
 	url = https://github.com/rose-pine/delta
+[submodule "btop/.config/btop/themes/rose-pine"]
+	path = btop/.config/btop/themes/rose-pine
+	url = https://github.com/rose-pine/btop
