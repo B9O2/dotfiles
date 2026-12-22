@@ -1,22 +1,62 @@
-local function find_files_current_dir()
-  local cwd = nil
+local project_markers = {
+  'Cargo.toml',
+  'go.mod',
+  'package.json',
+  'pyproject.toml',
+  'Makefile',
+  'CMakeLists.txt',
+}
+
+local function current_dir()
+  local dir = nil
   if vim.bo.filetype == 'oil' then
-    cwd = require('oil').get_current_dir()
+    dir = require('oil').get_current_dir()
   else
-    cwd = vim.fn.expand '%:p:h'
-    if cwd == '' or vim.fn.isdirectory(cwd) == 0 then
-      cwd = vim.loop.cwd()
-    end
+    dir = vim.fn.expand '%:p:h'
   end
+  if not dir or dir == '' or vim.fn.isdirectory(dir) == 0 then
+    dir = vim.fn.getcwd()
+  end
+  return vim.fs.normalize(dir)
+end
+
+local function find_files_current_dir()
+  local cwd = current_dir()
   Snacks.picker.files {
     cwd = cwd,
     title = 'Find Files (' .. vim.fn.fnamemodify(cwd, ':~') .. ')',
   }
 end
 
+local function project_cwd()
+  local dir = current_dir()
+  local real_dir = (vim.uv or vim.loop).fs_realpath(dir)
+
+  local git_root = vim.fs.root(dir, '.git') or (real_dir and vim.fs.root(real_dir, '.git'))
+  if git_root then
+    return git_root
+  end
+
+  for _, client in ipairs(vim.lsp.get_clients { bufnr = 0 }) do
+    if client.root_dir and client.root_dir ~= '' then
+      return client.root_dir
+    end
+  end
+
+  local marker_root = vim.fs.root(dir, project_markers) or (real_dir and vim.fs.root(real_dir, project_markers))
+  if marker_root then
+    return marker_root
+  end
+
+  return vim.fn.getcwd(-1, 0)
+end
+
 local function find_files_project()
-  local cwd = vim.loop.cwd()
-  Snacks.picker.files { title = 'Project Files (' .. vim.fn.fnamemodify(cwd, ':~') .. ')' }
+  local cwd = project_cwd()
+  Snacks.picker.files {
+    cwd = cwd,
+    title = 'Project Files (' .. vim.fn.fnamemodify(cwd, ':~') .. ')',
+  }
 end
 
 return {
@@ -201,7 +241,11 @@ return {
     {
       '<leader>sp',
       function()
-        Snacks.picker.grep()
+        local cwd = project_cwd()
+        Snacks.picker.grep {
+          cwd = cwd,
+          title = 'Grep Project (' .. vim.fn.fnamemodify(cwd, ':~') .. ')',
+        }
       end,
       desc = '[S]earch [P]roject (Grep)',
     },
